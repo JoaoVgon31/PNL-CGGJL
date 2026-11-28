@@ -30,6 +30,13 @@ Projeto 1, o combinado passa a aparecer com o rótulo "Projeto 1" no lugar de "C
 grafo, renomeado, não duplicado) para facilitar a comparação lado a lado — casos sem grafo do
 Projeto 2 continuam mostrando "Combinado" normalmente. Todos os casos gerados pela montagem do Projeto 2 estão versionados em `project2/data/grafo/`, permitindo a alternância e comparação direta entre "Projeto 1" e "Projeto 2" para cada caso clínico no site publicado.
 
+Também lê `project3/data/processed/grafo/aluno/` (saída do modelo aluno do Projeto 3, gerada por
+`project3/src/dados/grafo_corpus.py` no mesmo contrato), caso exista, expondo-a como a aba
+"Projeto 3" — sem nenhum alias ou substituição: ela aparece ao lado de "Projeto 1"/"Projeto 2"
+quando presente, e sozinha nos casos fora da amostra original de 56. Hoje esse diretório ainda não
+tem dados reais (depende da Frente B do Projeto 3, em andamento), então nenhuma aba "Projeto 3"
+aparece em nenhum caso até ela ser gerada e commitada.
+
 O leitor compartilhado `tools/graph_csv.py` aceita tanto os atributos legados `chave=valor`
 quanto objetos JSON com valores string. O serializador da tokenização e da montagem P2 usa
 JSON quando texto como `CT; p=0.05` tornaria o formato legado ambíguo.

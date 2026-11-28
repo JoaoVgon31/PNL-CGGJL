@@ -20,6 +20,7 @@ const NODE_STYLE = {
 const STRATEGY_LABELS = {
   projeto1: "Projeto 1",
   projeto2: "Projeto 2",
+  projeto3: "Projeto 3",
   combinado: "Combinado",
   tokenizacao: "Tokenização",
   stopwords: "Stopwords",
@@ -31,6 +32,7 @@ const STRATEGY_LABELS = {
 const STRATEGY_ORDER = [
   "projeto1",
   "projeto2",
+  "projeto3",
   "combinado",
   "tokenizacao",
   "stopwords",
