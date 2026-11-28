@@ -19,9 +19,10 @@ from graph_csv import read_case_texts, read_edges_csv, read_nodes_csv
 
 # A chave é o nome da fonte; o valor é o caminho de onde vêm os CSVs daquela
 # fonte, resolvido a partir da raiz de project1/ (o project_root recebido por
-# discover_cases) — a maioria fica dentro de project1/, mas "projeto2" sobe um
-# nível para o diretório-irmão project2/. A ordem das abas no site vem de
-# STRATEGY_ORDER em app.js, não da ordem deste dict.
+# discover_cases) — a maioria fica dentro de project1/, mas "projeto2" e
+# "projeto3" sobem um nível para os diretórios-irmãos project2/ e project3/.
+# A ordem das abas no site vem de STRATEGY_ORDER em app.js, não da ordem
+# deste dict.
 STRATEGY_SOURCES = {
     "combinado": Path("data/processed"),
     "tokenizacao": Path("src/tokenizacao/output"),

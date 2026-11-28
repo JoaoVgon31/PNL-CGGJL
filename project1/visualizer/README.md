@@ -33,9 +33,12 @@ Projeto 2 continuam mostrando "Combinado" normalmente. Todos os casos gerados pe
 Também lê `project3/data/processed/grafo/aluno/` (saída do modelo aluno do Projeto 3, gerada por
 `project3/src/dados/grafo_corpus.py` no mesmo contrato), caso exista, expondo-a como a aba
 "Projeto 3" — sem nenhum alias ou substituição: ela aparece ao lado de "Projeto 1"/"Projeto 2"
-quando presente, e sozinha nos casos fora da amostra original de 56. Hoje esse diretório ainda não
-tem dados reais (depende da Frente B do Projeto 3, em andamento), então nenhuma aba "Projeto 3"
-aparece em nenhum caso até ela ser gerada e commitada.
+quando presente (ou só ao lado de "Combinado", se um caso tiver Projeto 3 sem Projeto 2), e
+sozinha nos casos fora da amostra original de 56. Diferente de `project2/data/grafo/`, esse
+diretório está dentro de `project3/data/processed/`, que o `.gitignore` da raiz ignora por
+inteiro — então, além de gerar o grafo, commitá-lo exige que a Frente A do Projeto 3 (dona de
+`project3/src/dados/`) adicione antes uma exceção no `.gitignore` para `grafo/aluno/`. Até isso
+acontecer, nenhuma aba "Projeto 3" aparece em nenhum caso.
 
 O leitor compartilhado `tools/graph_csv.py` aceita tanto os atributos legados `chave=valor`
 quanto objetos JSON com valores string. O serializador da tokenização e da montagem P2 usa
