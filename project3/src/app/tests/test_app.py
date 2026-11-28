@@ -14,7 +14,7 @@ class AppSmokeTests(unittest.TestCase):
     def test_roda_sem_excecao_e_mostra_aviso_quando_motor_indisponivel(self):
         at = AppTest.from_file(str(CAMINHO_APP))
         with patch("project3.src.app.adaptadores._importar", return_value=None):
-            at.run()
+            at.run(timeout=15)
 
         self.assertEqual(len(at.exception), 0)
         self.assertTrue(any("Frente D" in w.value for w in at.warning))
@@ -22,8 +22,8 @@ class AppSmokeTests(unittest.TestCase):
     def test_botao_sugerir_mostra_sugestao_de_exemplo_quando_motor_indisponivel(self):
         at = AppTest.from_file(str(CAMINHO_APP))
         with patch("project3.src.app.adaptadores._importar", return_value=None):
-            at.run()
-            at.button(key="botao_sugerir").click().run()
+            at.run(timeout=15)
+            at.button(key="botao_sugerir").click().run(timeout=15)
 
         self.assertEqual(len(at.exception), 0)
         self.assertTrue(any("Frente D" in e.label for e in at.expander))
