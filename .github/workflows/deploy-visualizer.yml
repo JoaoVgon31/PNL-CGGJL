@@ -9,6 +9,7 @@ on:
       - "project1/visualizer/**"
       - "project1/tools/**"
       - "project2/data/grafo/**"
+      - "project3/data/processed/grafo/aluno/**"
   workflow_dispatch: {}
 
 permissions:
