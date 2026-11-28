@@ -70,6 +70,17 @@ class DiscoverCasesTests(unittest.TestCase):
 
             self.assertEqual(set(cases["CASE1"].keys()), {"combinado", "projeto2"})
 
+    def test_finds_projeto3_graphs_from_sibling_project3_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            project1_root = tmp_root / "project1"
+            _write_case_graph(project1_root / "data" / "processed", "CASE1")
+            _write_case_graph(tmp_root / "project3" / "data" / "processed" / "grafo" / "aluno", "CASE1")
+
+            cases = discover_cases(project1_root)
+
+            self.assertEqual(set(cases["CASE1"].keys()), {"combinado", "projeto3"})
+
 
 class BuildCasePayloadTests(unittest.TestCase):
     def test_includes_case_text_when_known(self):
@@ -117,6 +128,32 @@ class BuildCasePayloadTests(unittest.TestCase):
 
             self.assertNotIn("projeto1", only_combinado["graphs"])
             self.assertNotIn("projeto1", only_projeto2["graphs"])
+
+    def test_includes_projeto3_without_disturbing_projeto1_alias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_case_graph(root / "combinado", "CASE1", label="grafo combinado P1")
+            _write_case_graph(root / "projeto2", "CASE1", label="grafo P2")
+            _write_case_graph(root / "projeto3", "CASE1", label="grafo aluno P3")
+            sources = {
+                "combinado": root / "combinado",
+                "projeto2": root / "projeto2",
+                "projeto3": root / "projeto3",
+            }
+
+            payload = build_case_payload("CASE1", sources, {})
+
+            self.assertEqual(set(payload["graphs"].keys()), {"projeto1", "projeto2", "projeto3"})
+            self.assertEqual(payload["graphs"]["projeto3"]["nodes"][0]["label"], "grafo aluno P3")
+
+    def test_includes_projeto3_alone_when_outside_the_p1_p2_sample(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_case_graph(root, "CASE1")
+
+            payload = build_case_payload("CASE1", {"projeto3": root}, {})
+
+            self.assertEqual(set(payload["graphs"].keys()), {"projeto3"})
 
 
 class BuildManifestTests(unittest.TestCase):
@@ -191,6 +228,28 @@ class ExportAllTests(unittest.TestCase):
             self.assertNotIn("combinado", case1["graphs"])
             self.assertEqual(case1["graphs"]["projeto1"]["nodes"][0]["label"], "grafo combinado P1")
             self.assertNotEqual(case1["graphs"]["projeto1"], case1["graphs"]["projeto2"])
+
+    def test_includes_projeto3_graph_end_to_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            project1_root = tmp_root / "project1"
+            _write_case_graph(project1_root / "data" / "processed", "CASE1", label="grafo combinado P1")
+            _write_case_graph(tmp_root / "project2" / "data" / "grafo", "CASE1", label="grafo P2")
+            _write_case_graph(
+                tmp_root / "project3" / "data" / "processed" / "grafo" / "aluno",
+                "CASE1",
+                label="grafo aluno P3",
+            )
+            output_dir = project1_root / "visualizer" / "data"
+
+            manifest = export_all(project1_root, output_dir)
+
+            self.assertEqual(
+                manifest,
+                {"cases": [{"case_id": "CASE1", "graphs": ["projeto1", "projeto2", "projeto3"]}]},
+            )
+            case1 = json.loads((output_dir / "CASE1.json").read_text())
+            self.assertEqual(case1["graphs"]["projeto3"]["nodes"][0]["label"], "grafo aluno P3")
 
 
 if __name__ == "__main__":

@@ -34,6 +34,10 @@ STRATEGY_SOURCES = {
     # project2/src/montagem/montagem.py). Ver build_case_payload para o alias
     # "projeto1" que depende desta chave existir.
     "projeto2": Path("../project2/data/grafo"),
+    # project3/ também é diretório-irmão de project1/. Essa é a saída do aluno
+    # do Projeto 3 (project3/src/dados/grafo_corpus.py, mesmo contrato do P2).
+    # Sem alias: aparece como sua própria aba "Projeto 3", nunca renomeada.
+    "projeto3": Path("../project3/data/processed/grafo/aluno"),
 }
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
