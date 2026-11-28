@@ -1,6 +1,11 @@
 """Aplicação Streamlit de diagnóstico diferencial — Etapa 7 (Frente E, João)."""
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
 import random
 
 import pandas as pd
