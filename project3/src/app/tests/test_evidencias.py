@@ -9,7 +9,7 @@ from pathlib import Path
 
 from project1.tools.graph_csv import EDGE_COLUMNS, NODE_COLUMNS
 from project3.src.app.evidencias import (
-    case_text_do_caso, grafo_do_caso, montar_dot, trechos_de_evidencia,
+    case_text_do_caso, evidencias_legiveis, grafo_do_caso, montar_dot, trechos_de_evidencia,
 )
 
 
@@ -117,6 +117,56 @@ class CaseTextDoCasoTests(unittest.TestCase):
             _escrever_csv(corpus, ("case_id", "case_text"), [{"case_id": "OUTRO", "case_text": "texto"}])
 
             self.assertEqual(case_text_do_caso("CASE1", corpus=corpus), "")
+
+
+class EvidenciasLegiveisTests(unittest.TestCase):
+    def test_junta_tipo_rotulo_e_trecho_do_no_alvo(self):
+        nodes = [
+            {"node_id": "P1", "type": "Patient", "label": "paciente", "attributes": {}},
+            {"node_id": "S1", "type": "Symptom", "label": "febre", "attributes": {}},
+        ]
+        edges = [
+            {"edge_id": "E1", "source_id": "P1", "target_id": "S1", "relation": "HAS_SYMPTOM",
+             "attributes": {"evidence_text": "paciente com febre alta"}},
+        ]
+
+        self.assertEqual(
+            evidencias_legiveis(nodes, edges),
+            [{"tipo": "Symptom", "rotulo": "febre", "trecho": "paciente com febre alta"}],
+        )
+
+    def test_ignora_aresta_sem_evidence_text(self):
+        nodes = [{"node_id": "S1", "type": "Symptom", "label": "febre", "attributes": {}}]
+        edges = [{"edge_id": "E1", "source_id": "P1", "target_id": "S1", "relation": "HAS_SYMPTOM",
+                  "attributes": {}}]
+
+        self.assertEqual(evidencias_legiveis(nodes, edges), [])
+
+    def test_ignora_aresta_com_alvo_inexistente(self):
+        edges = [{"edge_id": "E1", "source_id": "P1", "target_id": "FANTASMA", "relation": "HAS_SYMPTOM",
+                  "attributes": {"evidence_text": "trecho"}}]
+
+        self.assertEqual(evidencias_legiveis([], edges), [])
+
+    def test_varios_achados_preservam_a_ordem_das_arestas(self):
+        nodes = [
+            {"node_id": "S1", "type": "Symptom", "label": "febre", "attributes": {}},
+            {"node_id": "F1", "type": "Finding", "label": "sopro cardíaco", "attributes": {}},
+        ]
+        edges = [
+            {"edge_id": "E1", "source_id": "P1", "target_id": "S1", "relation": "HAS_SYMPTOM",
+             "attributes": {"evidence_text": "febre alta há 3 dias"}},
+            {"edge_id": "E2", "source_id": "P1", "target_id": "F1", "relation": "HAS_FINDING",
+             "attributes": {"evidence_text": "sopro sistólico ao exame"}},
+        ]
+
+        self.assertEqual(
+            evidencias_legiveis(nodes, edges),
+            [
+                {"tipo": "Symptom", "rotulo": "febre", "trecho": "febre alta há 3 dias"},
+                {"tipo": "Finding", "rotulo": "sopro cardíaco", "trecho": "sopro sistólico ao exame"},
+            ],
+        )
 
 
 if __name__ == "__main__":

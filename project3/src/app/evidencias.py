@@ -40,6 +40,21 @@ def trechos_de_evidencia(edges: list[dict]) -> list[str]:
     return [texto for aresta in edges if (texto := aresta["attributes"].get("evidence_text"))]
 
 
+def evidencias_legiveis(nodes: list[dict], edges: list[dict]) -> list[dict]:
+    """Para cada aresta com evidence_text, {tipo, rotulo, trecho} do nó-alvo relacionado."""
+    por_id = {no["node_id"]: no for no in nodes}
+    resultado = []
+    for aresta in edges:
+        trecho = aresta["attributes"].get("evidence_text")
+        if not trecho:
+            continue
+        alvo = por_id.get(aresta["target_id"])
+        if alvo is None:
+            continue
+        resultado.append({"tipo": alvo["type"], "rotulo": alvo["label"], "trecho": trecho})
+    return resultado
+
+
 def case_text_do_caso(case_id: str, *, corpus: Path = CASOS_PADRAO) -> str:
     """Texto completo do caso lido de `corpus` (case_id, case_text). "" se ausente."""
     if not corpus.is_file():
