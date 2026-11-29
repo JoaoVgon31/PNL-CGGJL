@@ -114,9 +114,10 @@ if st.button("Adicionar linhas à lista", key="botao_adicionar") and texto_livre
 st.session_state.achados = st.data_editor(
     st.session_state.achados,
     column_config={
-        "type": st.column_config.SelectboxColumn(options=list(TIPO_PT.values())),
+        "type": st.column_config.SelectboxColumn(label="Tipo", options=list(TIPO_PT.values())),
+        "label": st.column_config.TextColumn(label="Achado"),
         "mesh": None,
-        "polarity": st.column_config.SelectboxColumn(options=list(POLARIDADE_PT.values())),
+        "polarity": st.column_config.SelectboxColumn(label="Status", options=list(POLARIDADE_PT.values())),
     },
     num_rows="dynamic",
     key="editor_achados",
