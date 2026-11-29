@@ -30,9 +30,9 @@ validação. `prever` também grava `data/interim/aluno/resumo.json` (tempo por 
 
 | Arquivo | Entrada/Saída | Colunas | Versionado? |
 |---|---|---|---|
-| `data/interim/professor/mencoes_tipadas.csv` | Entrada | contrato de menções; só `treino` treina | Não |
+| `data/interim/professor/mencoes_tipadas.csv` | Entrada | contrato de menções; só `treino` treina | Sim |
 | `models/aluno/{bert,crf}/` | Saída | modelo e `metadados.json` | Não |
-| `data/interim/aluno/mencoes_tipadas.csv` | Saída | [contrato de menções](../../docs/tarefas.md#menções-tipadas-contrato-de-project2datamencoes_tipadascsv), `fonte=aluno:bert-v1` ou `aluno:crf-v1` | Não |
+| `data/interim/aluno/mencoes_tipadas.csv` | Saída | [contrato de menções](../../docs/tarefas.md#menções-tipadas-contrato-de-project2datamencoes_tipadascsv), `fonte=aluno:bert-v1` ou `aluno:crf-v1` | Sim |
 | `data/resultados/curva_aluno.csv` | Saída | `modelo, fracao, casos_treino, casos_validacao, f1_exato, f1_sobreposicao, acuracia_tipo, macro_f1_tipo, f1_absent` | Sim |
 
 ## API

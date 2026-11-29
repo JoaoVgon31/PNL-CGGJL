@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"proposicoes\": [\"Follow-up ECG showed no significant changes (Figs.4 and ​5).\", \"Follow-up TTE showed no significant changes (Figs.4 and ​5).\"]}", "tokens_entrada": 782, "tokens_saida": 71, "segundos": 2.322984999977052, "custo_usd": 0.0038339999999999997}

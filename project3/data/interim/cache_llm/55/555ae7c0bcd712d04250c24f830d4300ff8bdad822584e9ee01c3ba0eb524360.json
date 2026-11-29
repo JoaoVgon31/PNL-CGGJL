@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": [{\"texto\": \"BD\", \"tipo\": \"Diagnosis\", \"polaridade\": \"present\"}, {\"texto\": \"psychiatric abnormalities\", \"tipo\": \"Diagnosis\", \"polaridade\": \"present\"}]}", "tokens_entrada": 6104, "tokens_saida": 251, "segundos": 3.4317219590302557, "custo_usd": 0.0057488999999999995}

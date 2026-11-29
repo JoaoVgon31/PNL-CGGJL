@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": [{\"texto\": \"death\", \"tipo\": \"Outcome\", \"polaridade\": \"present\"}]}", "tokens_entrada": 1760, "tokens_saida": 41, "segundos": 2.5357391250436194, "custo_usd": 0.0041076}

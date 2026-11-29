@@ -42,9 +42,9 @@ casos da amostra, e os 100 de treino são os 39 da amostra mais 61 do corpus com
 | `data/divisoes.csv` (Frente A) | Entrada | [contrato](../../docs/tarefas.md#divisoescsv-frente-a-versionado) | Sim |
 | `data/interim/maccrobat/{casos,mencoes}.csv` (Frente A) | Entrada | casos extras; gabarito de `validacao`; few-shot opcional (só `treino`) | Não |
 | `prompts/extracao.md`, `prompts/proposicoes.md` | Entrada | prompts | Sim |
-| `data/interim/professor/mencoes_tipadas.csv` | Saída | [contrato de menções](../../docs/tarefas.md#menções-tipadas-contrato-de-project2datamencoes_tipadascsv), `fonte=llm:<modelo>` | Não |
-| `data/interim/professor/alucinacoes.csv` | Saída | `case_id, texto, tipo, motivo` | Não |
-| `data/interim/professor/execucao.csv` | Saída | chamadas, menções, alucinações, tokens, segundos e custo por caso | Não |
+| `data/interim/professor/mencoes_tipadas.csv` | Saída | [contrato de menções](../../docs/tarefas.md#menções-tipadas-contrato-de-project2datamencoes_tipadascsv), `fonte=llm:<modelo>` | Sim |
+| `data/interim/professor/alucinacoes.csv` | Saída | `case_id, texto, tipo, motivo`; só o cabeçalho na rodada atual (nenhuma alucinação) | Sim |
+| `data/interim/professor/execucao.csv` | Saída | chamadas, menções, alucinações, tokens, segundos e custo por caso | Sim |
 | `data/resultados/custo_professor.csv` | Saída | custo, tokens e tempo por caso | Sim |
 | `data/resultados/quebra_frases.csv` | Saída | `direta` × `proposicoes` na validação | Sim |
 | `data/resultados/few_shot.csv` | Saída | zero-shot × few-shot do MACCROBAT na validação | Sim |
