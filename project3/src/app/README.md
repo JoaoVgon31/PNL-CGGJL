@@ -1,7 +1,9 @@
 # Aplicação de diagnóstico diferencial — Etapa 7 (Frente E, João)
 
 Interface Streamlit onde o usuário digita sintomas e achados e recebe diagnósticos sugeridos por
-`sugerir()` (Frente D), com os casos de origem de cada sugestão — subgrafo e trechos de evidência.
+`sugerir()` (Frente D), com os casos de origem de cada sugestão. Para cada caso de origem, a visão
+principal é a lista legível de achados com o trecho do relato que os sustenta; o subgrafo técnico
+fica atrás do detalhe opcional "Ver estrutura técnica".
 Funciona com uma sugestão de exemplo fixa enquanto as Frentes B/C/D não estiverem disponíveis.
 
 ## Como rodar
@@ -36,6 +38,8 @@ python3 -m unittest discover -s project3/src/app/tests -v
 - `adaptadores.motor_disponivel() -> bool`: indica se a Frente D está disponível no ambiente atual.
 - `evidencias.grafo_do_caso(case_id) -> tuple[list[dict], list[dict]] | None`: nós e arestas de um
   caso, preferindo o grafo do aluno (P3) e caindo para o P2.
+- `evidencias.evidencias_legiveis(nodes, edges) -> list[dict]`: para cada aresta com evidência,
+  `{tipo, rotulo, trecho}` do nó-alvo relacionado.
 - `evidencias.montar_dot(nodes, edges) -> str`: string Graphviz DOT para `st.graphviz_chart`.
 - `exemplos.carregar_exemplo(case_id) -> dict | None`: nós, arestas, `article_id` e `case_text` de
   um caso de teste, para popular o formulário.
@@ -49,6 +53,6 @@ Sem métricas próprias — a comparação entre sistemas de diagnóstico é pro
 
 - Sem a Frente D disponível, a aplicação só mostra uma sugestão de exemplo fixa — útil para
   revisar a interface, não para avaliar qualidade.
-- A entrada em texto livre não usa NLP: cada linha vira um achado `Symptom`, que o usuário pode
-  reclassificar na tabela antes de enviar.
+- A entrada em texto livre não usa NLP: cada linha vira um achado tipo Sintoma (`Symptom` no
+  esquema enviado ao motor), que o usuário pode reclassificar na tabela antes de enviar.
 - Sem publicação externa (Hugging Face Spaces etc.) por enquanto — só execução local.

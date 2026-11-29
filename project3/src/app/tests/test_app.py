@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import logging
 import tempfile
 import unittest
@@ -103,6 +104,25 @@ class AppSmokeTests(unittest.TestCase):
         self.assertTrue(_nenhum_texto_contem(at, "Frente D"))
 
 
+class AppCabecalhosDaTabelaTests(unittest.TestCase):
+    """A tabela de achados mostra rótulos em português no lugar dos nomes de coluna do esquema."""
+
+    def test_colunas_do_editor_tem_rotulos_em_portugues(self):
+        at = AppTest.from_file(str(CAMINHO_APP))
+        with patch("project3.src.app.adaptadores._importar", return_value=None):
+            at.run(timeout=15)
+
+        self.assertEqual(len(at.exception), 0, at.exception)
+        editores = at.get("data_editor")
+        self.assertEqual(len(editores), 1)
+        # O proto guarda o column_config como JSON: {"<coluna>": {"label": ..., ...}, ...}.
+        colunas = json.loads(editores[0].proto.columns)
+        self.assertEqual(colunas["type"]["label"], "Tipo", colunas)
+        self.assertEqual(colunas["label"]["label"], "Achado", colunas)
+        self.assertEqual(colunas["polarity"]["label"], "Status", colunas)
+        self.assertTrue(colunas["mesh"]["hidden"], colunas)
+
+
 class AppComFrenteDPresenteTests(unittest.TestCase):
     """Integração: exemplos.py -> adaptadores.py -> renderização do app.py com a Frente D presente."""
 
@@ -174,6 +194,15 @@ class AppComFrenteDPresenteTests(unittest.TestCase):
                 at.button(key="botao_sugerir").click().run(timeout=15)
                 self.assertEqual(len(at.exception), 0, at.exception)
 
+                # (e) com a tabela preenchida, a comparação entre sistemas mostra os nomes amigáveis
+                # (SISTEMA_PT) em vez dos codinomes crus de SISTEMAS_EXTRA.
+                at.checkbox(key="checkbox_comparar").set_value(True).run(timeout=15)
+                self.assertEqual(len(at.exception), 0, at.exception)
+                subtitulos = [s.value for s in at.subheader]
+                self.assertIn("Votação por casos parecidos (sem IA generativa)", subtitulos, subtitulos)
+                for codinome in ("grafo", "llm", "rag_texto", "rag_grafo_p2"):
+                    self.assertNotIn(codinome, subtitulos, subtitulos)
+
         # (b) a consulta chegou ao sugerir() real com o campo mesh preenchido (regressão da Fix 4)
         # e com type/polarity de volta em inglês (regressão desta mudança).
         self.assertTrue(consultas_recebidas, "sugerir() nunca foi chamado")
@@ -187,7 +216,7 @@ class AppComFrenteDPresenteTests(unittest.TestCase):
         self.assertTrue(any("Gripe falsa" in e.label for e in at.expander), [e.label for e in at.expander])
         self.assertTrue(any("Texto completo do caso" in e.label for e in at.expander))
         self.assertTrue(any("Ver estrutura técnica" in e.label for e in at.expander))
-        self.assertTrue(any("Sintoma relatado" in m.value for m in at.markdown), [m.value for m in at.markdown])
+        self.assertTrue(any("Sintoma:" in m.value for m in at.markdown), [m.value for m in at.markdown])
         self.assertTrue(any("paciente com febre alta" in c.value for c in at.caption), [c.value for c in at.caption])
         self.assertFalse(any("motor de diagnóstico falhou" in aviso.value for aviso in at.warning))
         self.assertEqual(len(at.get("graphviz_chart")), 1)

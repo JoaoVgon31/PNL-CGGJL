@@ -32,6 +32,16 @@ SISTEMA_PT = {
 COLUNAS_ACHADO = ["type", "label", "mesh", "polarity"]
 TIPO_PT = {"Symptom": "Sintoma", "Finding": "Achado clínico", "ExamResult": "Resultado de exame"}
 TIPO_EN = {v: k for k, v in TIPO_PT.items()}
+# Só para exibir as evidências dos casos de origem: cobre todos os tipos de nó do esquema P2.
+# Separado do TIPO_PT de propósito — os valores do TIPO_PT alimentam o seletor da tabela, onde o
+# médico só deve poder escolher os tipos que fazem sentido como achado de consulta.
+TIPO_NO_PT = {
+    "Symptom": "Sintoma", "Finding": "Achado clínico", "ExamResult": "Resultado de exame",
+    "Diagnosis": "Diagnóstico", "Exam": "Exame", "Outcome": "Desfecho",
+    "Treatment": "Tratamento", "Medication": "Medicamento", "History": "História",
+    "AnatomicalSite": "Local anatômico", "Site": "Local anatômico",
+    "Concept": "Conceito", "Patient": "Paciente",
+}
 POLARIDADE_PT = {"present": "Presente", "absent": "Ausente"}
 POLARIDADE_EN = {v: k for k, v in POLARIDADE_PT.items()}
 
@@ -149,8 +159,8 @@ for sugestao in st.session_state.sugestoes:
             if not legiveis:
                 st.write("Sem evidências textuais para este caso.")
             for item in legiveis:
-                tipo_pt = TIPO_PT.get(item["tipo"], item["tipo"])
-                st.write(f"**{tipo_pt} relatado:** {item['rotulo']}")
+                tipo_pt = TIPO_NO_PT.get(item["tipo"], item["tipo"])
+                st.write(f"**{tipo_pt}:** {item['rotulo']}")
                 st.caption(f"Trecho: “{item['trecho']}”")
             with st.expander("Ver estrutura técnica"):
                 st.graphviz_chart(montar_dot(nodes, edges))
