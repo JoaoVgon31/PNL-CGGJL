@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": [{\"texto\": \"acute pancreatitis\", \"tipo\": \"Diagnosis\", \"polaridade\": \"present\"}]}", "tokens_entrada": 6075, "tokens_saida": 99, "segundos": 3.3249043750111014, "custo_usd": 0.0041129}

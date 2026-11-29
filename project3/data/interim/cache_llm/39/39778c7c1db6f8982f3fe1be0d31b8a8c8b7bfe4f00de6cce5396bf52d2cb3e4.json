@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": [{\"texto\": \"asymptomatic\", \"tipo\": \"Outcome\", \"polaridade\": \"present\"}]}", "tokens_entrada": 6028, "tokens_saida": 46, "segundos": 2.249631000100635, "custo_usd": 0.0033949}

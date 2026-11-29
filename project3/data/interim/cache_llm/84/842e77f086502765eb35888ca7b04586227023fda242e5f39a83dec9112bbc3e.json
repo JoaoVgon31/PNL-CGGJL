@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": [{\"texto\": \"lab testing\", \"tipo\": \"Exam\", \"polaridade\": \"present\"}]}", "tokens_entrada": 1768, "tokens_saida": 43, "segundos": 2.4190331250429153, "custo_usd": 0.0041596}

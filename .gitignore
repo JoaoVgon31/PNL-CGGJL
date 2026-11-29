@@ -48,7 +48,15 @@ project2/data/relacoes.csv
 
 # Projeto 3 · corpus, cache de LLM, modelos e saídas geradas (ver project3/docs/tarefas.md)
 project3/data/external/
-project3/data/interim/
+project3/data/interim/*
+# Exceção: saídas da Frente B que as outras frentes usam e que custam uma rodada de LLM para refazer.
+!project3/data/interim/cache_llm/
+!project3/data/interim/aluno/
+!project3/data/interim/professor/
+project3/data/interim/professor/*
+!project3/data/interim/professor/mencoes_tipadas.csv
+!project3/data/interim/professor/alucinacoes.csv
+!project3/data/interim/professor/execucao.csv
 project3/data/processed/
 project3/models/
 

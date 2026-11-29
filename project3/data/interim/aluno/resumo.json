@@ -1,0 +1,8 @@
+{
+  "modelo": "bert",
+  "casos": 77,
+  "mencoes": 6502,
+  "segundos": 9.7,
+  "segundos_por_caso": 0.126,
+  "custo_usd_por_caso": 0.0
+}

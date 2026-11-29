@@ -28,7 +28,7 @@ python -m unittest project3.tests.test_llm
 
 | Arquivo | Entrada/Saída | Colunas | Versionado? |
 |---|---|---|---|
-| `data/interim/cache_llm/<hash>.json` | Saída | texto, tokens, segundos, custo | Não |
+| `data/interim/cache_llm/<hash>.json` | Saída | texto, tokens, segundos, custo; com ele o professor roda de novo sem chamar o LLM | Sim |
 | `data/interim/uso_llm.csv` | Saída | `quando, provedor, modelo, tokens_entrada, tokens_saida, segundos, custo_usd, do_cache, chave` | Não |
 
 ## API
