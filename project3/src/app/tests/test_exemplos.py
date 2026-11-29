@@ -41,17 +41,73 @@ def _escrever_corpus(caminho: Path, linhas: list[dict]) -> None:
 class CasosDeTesteTests(unittest.TestCase):
     def test_filtra_pela_particao_teste(self):
         with tempfile.TemporaryDirectory() as tmp:
-            divisoes = Path(tmp) / "divisoes.csv"
+            raiz = Path(tmp)
+            grafos, grafos_p2 = raiz / "aluno", raiz / "p2"
+            _escrever_grafo_minimo(grafos, "CASE1")
+            grafos_p2.mkdir()
+            divisoes = raiz / "divisoes.csv"
             _escrever_divisoes(divisoes, [
                 {"fonte": "multicare", "case_id": "CASE1", "article_id": "A1", "particao": "teste"},
                 {"fonte": "multicare", "case_id": "CASE2", "article_id": "A2", "particao": "treino"},
             ])
 
-            self.assertEqual(casos_de_teste(divisoes), ["CASE1"])
+            self.assertEqual(casos_de_teste(divisoes, grafos=grafos, grafos_p2=grafos_p2), ["CASE1"])
+
+    def test_exclui_caso_de_teste_sem_grafo_em_disco(self):
+        """Regressão: a partição 'teste' tem ~10k casos e só ~56 têm grafo em disco."""
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            grafos, grafos_p2 = raiz / "aluno", raiz / "p2"
+            _escrever_grafo_minimo(grafos, "COM-GRAFO")
+            grafos_p2.mkdir()
+            divisoes = raiz / "divisoes.csv"
+            _escrever_divisoes(divisoes, [
+                {"fonte": "multicare", "case_id": "COM-GRAFO", "article_id": "A1", "particao": "teste"},
+                {"fonte": "multicare", "case_id": "SEM-GRAFO", "article_id": "A2", "particao": "teste"},
+            ])
+
+            resultado = casos_de_teste(divisoes, grafos=grafos, grafos_p2=grafos_p2)
+
+            self.assertEqual(resultado, ["COM-GRAFO"])
+            self.assertNotIn("SEM-GRAFO", resultado)
+
+    def test_aceita_grafo_vindo_do_p2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            grafos, grafos_p2 = raiz / "aluno", raiz / "p2"
+            grafos.mkdir()
+            _escrever_grafo_minimo(grafos_p2, "CASE1")
+            divisoes = raiz / "divisoes.csv"
+            _escrever_divisoes(divisoes, [
+                {"fonte": "multicare", "case_id": "CASE1", "article_id": "A1", "particao": "teste"},
+            ])
+
+            self.assertEqual(casos_de_teste(divisoes, grafos=grafos, grafos_p2=grafos_p2), ["CASE1"])
+
+    def test_pasta_de_grafos_ausente_nao_quebra(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            divisoes = raiz / "divisoes.csv"
+            _escrever_divisoes(divisoes, [
+                {"fonte": "multicare", "case_id": "CASE1", "article_id": "A1", "particao": "teste"},
+            ])
+
+            resultado = casos_de_teste(
+                divisoes, grafos=raiz / "nao-existe-aluno", grafos_p2=raiz / "nao-existe-p2",
+            )
+
+            self.assertEqual(resultado, [])
 
     def test_arquivo_ausente_devolve_lista_vazia(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(casos_de_teste(Path(tmp) / "nao-existe.csv"), [])
+            raiz = Path(tmp)
+            grafos, grafos_p2 = raiz / "aluno", raiz / "p2"
+            grafos.mkdir()
+            grafos_p2.mkdir()
+
+            self.assertEqual(
+                casos_de_teste(raiz / "nao-existe.csv", grafos=grafos, grafos_p2=grafos_p2), [],
+            )
 
 
 class CarregarExemploTests(unittest.TestCase):

@@ -7,11 +7,18 @@ from project3.src.app.evidencias import CASOS_PADRAO, GRAFOS, GRAFOS_P2, case_te
 from project3.src.dados.divisoes import SAIDA_PADRAO, carregar_divisoes
 
 
-def casos_de_teste(divisoes: Path = SAIDA_PADRAO) -> list[str]:
-    """case_ids com particao == 'teste' em divisoes.csv."""
+def casos_de_teste(
+    divisoes: Path = SAIDA_PADRAO, *, grafos: Path = GRAFOS, grafos_p2: Path = GRAFOS_P2,
+) -> list[str]:
+    """case_ids com particao == 'teste' em divisoes.csv que também têm grafo em disco."""
     if not divisoes.is_file():
         return []
-    return [linha["case_id"] for linha in carregar_divisoes(divisoes) if linha["particao"] == "teste"]
+    com_grafo = {p.name.removesuffix("-nodes.csv") for p in grafos.glob("*-nodes.csv")}
+    com_grafo |= {p.name.removesuffix("-nodes.csv") for p in grafos_p2.glob("*-nodes.csv")}
+    return [
+        linha["case_id"] for linha in carregar_divisoes(divisoes)
+        if linha["particao"] == "teste" and linha["case_id"] in com_grafo
+    ]
 
 
 def carregar_exemplo(
