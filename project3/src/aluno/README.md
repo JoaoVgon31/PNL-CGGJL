@@ -13,6 +13,7 @@ as menções do professor em `treino` ([`../professor/README.md`](../professor/R
 Da raiz do repositório (`--modelo crf` antes do subcomando troca para o CRF):
 
 ~~~bash
+gh release download p3-aluno-bert-v1 -D project3/models/aluno/bert  # modelo pronto (411 MB), em vez de treinar
 python -m project3.src.aluno.aluno treinar         # models/aluno/bert/ (~8 min no MPS com 99 casos)
 python -m project3.src.aluno.aluno curva           # data/resultados/curva_aluno.csv (~15 min)
 python -m project3.src.aluno.aluno prever --todos  # data/interim/aluno/mencoes_tipadas.csv
@@ -31,7 +32,7 @@ validação. `prever` também grava `data/interim/aluno/resumo.json` (tempo por 
 | Arquivo | Entrada/Saída | Colunas | Versionado? |
 |---|---|---|---|
 | `data/interim/professor/mencoes_tipadas.csv` | Entrada | contrato de menções; só `treino` treina | Sim |
-| `models/aluno/{bert,crf}/` | Saída | modelo e `metadados.json` | Não |
+| `models/aluno/{bert,crf}/` | Saída | modelo e `metadados.json` | Não; o `bert/` está no release [`p3-aluno-bert-v1`](https://github.com/caiomelloni/PNL-CGGJL/releases/tag/p3-aluno-bert-v1) |
 | `data/interim/aluno/mencoes_tipadas.csv` | Saída | [contrato de menções](../../docs/tarefas.md#menções-tipadas-contrato-de-project2datamencoes_tipadascsv), `fonte=aluno:bert-v1` ou `aluno:crf-v1` | Sim |
 | `data/resultados/curva_aluno.csv` | Saída | `modelo, fracao, casos_treino, casos_validacao, f1_exato, f1_sobreposicao, acuracia_tipo, macro_f1_tipo, f1_absent` | Sim |
 
