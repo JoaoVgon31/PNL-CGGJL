@@ -1,13 +1,77 @@
 """Teste de fumaça do app.py via streamlit.testing.v1.AppTest (sem navegador)."""
 from __future__ import annotations
 
+import csv
+import logging
+import tempfile
 import unittest
+from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+from project1.tools.graph_csv import EDGE_COLUMNS, NODE_COLUMNS
+from project3.src.app import adaptadores, evidencias, exemplos
+from project3.src.dados.divisoes import COLUNAS as DIVISOES_COLUNAS
+
 CAMINHO_APP = Path(__file__).resolve().parents[1] / "app.py"
+
+
+def _limpar_cache_sem_log() -> None:
+    """st.cache_data.clear() fora de um runtime loga um WARNING inofensivo — silencia só ele."""
+    logger = logging.getLogger("streamlit.runtime.caching.cache_data_api")
+    nivel = logger.level
+    logger.setLevel(logging.ERROR)
+    try:
+        st.cache_data.clear()
+    finally:
+        logger.setLevel(nivel)
+
+
+@dataclass(frozen=True)
+class _SugestaoFalsa:
+    """Mesma forma do Sugestao da Frente D (ver project3/docs/tarefas.md)."""
+
+    rotulo: str
+    mesh: str
+    score: float
+    casos_fonte: tuple[str, ...]
+
+
+def _escrever_fixtures(raiz: Path) -> tuple[Path, Path, Path, Path]:
+    """divisoes.csv + corpus.csv + <CASE1>-{nodes,edges}.csv em pastas de tmp."""
+    grafos, grafos_p2 = raiz / "aluno", raiz / "p2"
+    grafos.mkdir(parents=True)
+    grafos_p2.mkdir(parents=True)
+    with (grafos / "CASE1-nodes.csv").open("w", encoding="utf-8", newline="") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=NODE_COLUMNS)
+        escritor.writeheader()
+        escritor.writerow({"case_id": "CASE1", "node_id": "P1", "type": "Patient",
+                           "label": "paciente", "attributes": "{}"})
+        escritor.writerow({"case_id": "CASE1", "node_id": "S1", "type": "Symptom",
+                           "label": "febre", "attributes": "{}"})
+    with (grafos / "CASE1-edges.csv").open("w", encoding="utf-8", newline="") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=EDGE_COLUMNS)
+        escritor.writeheader()
+        escritor.writerow({"case_id": "CASE1", "edge_id": "E1", "source_id": "P1", "target_id": "S1",
+                           "relation": "has_symptom",
+                           "attributes": '{"evidence_text": "paciente com febre alta"}'})
+    divisoes = raiz / "divisoes.csv"
+    with divisoes.open("w", encoding="utf-8", newline="") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=DIVISOES_COLUNAS)
+        escritor.writeheader()
+        escritor.writerow({"fonte": "multicare", "case_id": "CASE1", "article_id": "PMC1",
+                           "particao": "teste"})
+        escritor.writerow({"fonte": "multicare", "case_id": "SEM-GRAFO", "article_id": "PMC2",
+                           "particao": "teste"})
+    corpus = raiz / "corpus.csv"
+    with corpus.open("w", encoding="utf-8", newline="") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=["case_id", "case_text"])
+        escritor.writeheader()
+        escritor.writerow({"case_id": "CASE1", "case_text": "Relato completo do caso CASE1."})
+    return grafos, grafos_p2, divisoes, corpus
 
 
 class AppSmokeTests(unittest.TestCase):
@@ -23,10 +87,170 @@ class AppSmokeTests(unittest.TestCase):
         at = AppTest.from_file(str(CAMINHO_APP))
         with patch("project3.src.app.adaptadores._importar", return_value=None):
             at.run(timeout=15)
+            at.text_area(key="texto_livre").set_value("febre").run(timeout=15)
+            at.button(key="botao_adicionar").click().run(timeout=15)
             at.button(key="botao_sugerir").click().run(timeout=15)
 
         self.assertEqual(len(at.exception), 0)
         self.assertTrue(any("Frente D" in e.label for e in at.expander))
+
+
+class AppComFrenteDPresenteTests(unittest.TestCase):
+    """Integração: exemplos.py -> adaptadores.py -> renderização do app.py com a Frente D presente."""
+
+    def setUp(self):
+        adaptadores._ULTIMO_ERRO = None
+        _limpar_cache_sem_log()
+
+    def tearDown(self):
+        adaptadores._ULTIMO_ERRO = None
+        _limpar_cache_sem_log()
+
+    def test_pipeline_completo_com_frente_d_presente(self):
+        consultas_recebidas: list[list[dict]] = []
+
+        def montar_consulta_falso(nodes, edges):
+            return [
+                {"type": "Symptom", "label": "febre", "mesh": "D005334", "polarity": "present"},
+                {"type": "Finding", "label": "tosse", "mesh": "D003371", "polarity": "absent"},
+            ]
+
+        def sugerir_falso(consulta, k, sistema, excluir_artigos):
+            consultas_recebidas.append(consulta)
+            return [_SugestaoFalsa("Gripe falsa", "D007251", 0.87, ("CASE1",))]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            grafos, grafos_p2, divisoes, corpus = _escrever_fixtures(Path(tmp))
+
+            # Lógica real de exemplos.py rodando sobre as fixtures (Fix 1: só casos com grafo).
+            casos = exemplos.casos_de_teste(divisoes, grafos=grafos, grafos_p2=grafos_p2)
+            self.assertEqual(casos, ["CASE1"])
+            exemplo = exemplos.carregar_exemplo(
+                "CASE1", divisoes=divisoes, corpus=corpus, grafos=grafos, grafos_p2=grafos_p2,
+            )
+            self.assertIsNotNone(exemplo)
+
+            grafo_real, texto_real = evidencias.grafo_do_caso, evidencias.case_text_do_caso
+
+            with patch.object(exemplos, "casos_de_teste", return_value=list(casos)), \
+                    patch.object(exemplos, "carregar_exemplo", return_value=exemplo), \
+                    patch.object(
+                        evidencias, "grafo_do_caso",
+                        lambda case_id: grafo_real(case_id, grafos=grafos, grafos_p2=grafos_p2),
+                    ), \
+                    patch.object(
+                        evidencias, "case_text_do_caso",
+                        lambda case_id: texto_real(case_id, corpus=corpus),
+                    ), \
+                    patch(
+                        "project3.src.app.adaptadores._importar",
+                        return_value=(sugerir_falso, montar_consulta_falso),
+                    ):
+                at = AppTest.from_file(str(CAMINHO_APP))
+                at.run(timeout=15)
+                self.assertEqual(len(at.exception), 0, at.exception)
+                self.assertFalse(any("Frente D" in aviso.value for aviso in at.warning))
+                self.assertFalse(at.button(key="botao_exemplo").proto.disabled)
+
+                at.button(key="botao_exemplo").click().run(timeout=15)
+                self.assertEqual(len(at.exception), 0, at.exception)
+                self.assertEqual(len(at.error), 0, at.error)
+
+                at.button(key="botao_sugerir").click().run(timeout=15)
+                self.assertEqual(len(at.exception), 0, at.exception)
+
+        # (b) a consulta chegou ao sugerir() real com o campo mesh preenchido (regressão da Fix 4).
+        self.assertTrue(consultas_recebidas, "sugerir() nunca foi chamado")
+        consulta = consultas_recebidas[-1]
+        self.assertTrue(any(item.get("mesh") for item in consulta), consulta)
+        self.assertIn("febre", [item["label"] for item in consulta])
+
+        # (c) a sugestão falsa foi renderizada, junto do grafo/evidência/texto do caso de origem.
+        self.assertTrue(any("Gripe falsa" in e.label for e in at.expander), [e.label for e in at.expander])
+        self.assertTrue(any("Texto completo do caso" in e.label for e in at.expander))
+        self.assertFalse(any("motor de diagnóstico falhou" in aviso.value for aviso in at.warning))
+        self.assertTrue(any("paciente com febre alta" in m.value for m in at.markdown))
+        self.assertEqual(len(at.get("graphviz_chart")), 1)
+
+
+class AppMotorQueFalhaTests(unittest.TestCase):
+    """Frente D presente mas quebrada em runtime: a página avisa em vez de estourar."""
+
+    def setUp(self):
+        adaptadores._ULTIMO_ERRO = None
+        _limpar_cache_sem_log()
+
+    def tearDown(self):
+        adaptadores._ULTIMO_ERRO = None
+        _limpar_cache_sem_log()
+
+    def test_avisa_e_cai_no_exemplo_quando_o_motor_estoura(self):
+        def sugerir_quebrado(consulta, k, sistema, excluir_artigos):
+            raise RuntimeError("P3_LLM_API_KEY ausente")
+
+        at = AppTest.from_file(str(CAMINHO_APP))
+        with patch.object(exemplos, "casos_de_teste", return_value=[]), \
+                patch(
+                    "project3.src.app.adaptadores._importar",
+                    return_value=(sugerir_quebrado, lambda nodes, edges: []),
+                ):
+            at.run(timeout=15)
+            at.text_area(key="texto_livre").set_value("febre").run(timeout=15)
+            at.button(key="botao_adicionar").click().run(timeout=15)
+            at.button(key="botao_sugerir").click().run(timeout=15)
+
+        self.assertEqual(len(at.exception), 0, at.exception)
+        self.assertTrue(
+            any("P3_LLM_API_KEY ausente" in aviso.value for aviso in at.warning),
+            [aviso.value for aviso in at.warning],
+        )
+        self.assertTrue(any("Frente D" in e.label for e in at.expander))
+
+
+class AppSemMotorNaoLeDivisoesTests(unittest.TestCase):
+    def setUp(self):
+        _limpar_cache_sem_log()
+
+    def tearDown(self):
+        _limpar_cache_sem_log()
+
+    def test_nao_le_divisoes_csv_quando_o_motor_esta_indisponivel(self):
+        """Fix 5: o divisoes.csv (~99k linhas) não deve ser lido a cada rerun do Streamlit."""
+        chamadas = []
+
+        def casos_falso(*args, **kwargs):
+            chamadas.append(args)
+            return ["CASE1"]
+
+        at = AppTest.from_file(str(CAMINHO_APP))
+        with patch.object(exemplos, "casos_de_teste", side_effect=casos_falso), \
+                patch("project3.src.app.adaptadores._importar", return_value=None):
+            at.run(timeout=15)
+            at.checkbox(key="checkbox_comparar").set_value(True).run(timeout=15)
+
+        self.assertEqual(len(at.exception), 0, at.exception)
+        self.assertEqual(chamadas, [])
+
+
+class AppConsultaVaziaTests(unittest.TestCase):
+    def test_nao_chama_o_motor_sem_nenhum_achado(self):
+        chamadas = []
+
+        def sugerir_falso(consulta, k, sistema, excluir_artigos):
+            chamadas.append(consulta)
+            return []
+
+        at = AppTest.from_file(str(CAMINHO_APP))
+        with patch(
+            "project3.src.app.adaptadores._importar",
+            return_value=(sugerir_falso, lambda nodes, edges: []),
+        ):
+            at.run(timeout=15)
+            at.button(key="botao_sugerir").click().run(timeout=15)
+
+        self.assertEqual(len(at.exception), 0, at.exception)
+        self.assertEqual(chamadas, [])
+        self.assertTrue(any("ao menos um achado" in i.value for i in at.info))
 
 
 if __name__ == "__main__":

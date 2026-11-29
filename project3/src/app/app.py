@@ -4,19 +4,26 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+_RAIZ = str(Path(__file__).resolve().parents[3])
+if _RAIZ not in sys.path:
+    sys.path.insert(0, _RAIZ)
 
 import random
 
 import pandas as pd
 import streamlit as st
 
-from project3.src.app.adaptadores import montar_consulta_segura, motor_disponivel, sugerir_seguro
+from project3.src.app.adaptadores import (
+    montar_consulta_segura,
+    motor_disponivel,
+    sugerir_seguro,
+    ultimo_erro,
+)
 from project3.src.app.evidencias import case_text_do_caso, grafo_do_caso, montar_dot, trechos_de_evidencia
 from project3.src.app.exemplos import carregar_exemplo, casos_de_teste
 
 SISTEMAS_EXTRA = ("grafo", "llm", "rag_texto", "rag_grafo_p2")
-COLUNAS_ACHADO = ["type", "label", "polarity"]
+COLUNAS_ACHADO = ["type", "label", "mesh", "polarity"]
 
 st.set_page_config(page_title="Diagnóstico diferencial — Projeto 3", layout="wide")
 st.title("Ajudante de diagnóstico diferencial")
@@ -27,6 +34,20 @@ if not motor_disponivel():
         "mostrando uma sugestão de exemplo fixa."
     )
 
+
+def _avisar_se_o_motor_falhou() -> None:
+    """Mostra a mensagem de erro quando o motor real existe mas a chamada falhou."""
+    erro = ultimo_erro()
+    if erro is not None:
+        st.warning(f"O motor de diagnóstico falhou ({erro}) — mostrando sugestão de exemplo.")
+
+
+@st.cache_data
+def _casos_de_teste_cacheados() -> list[str]:
+    """Cache do divisoes.csv: o Streamlit reexecuta o script a cada interação do usuário."""
+    return casos_de_teste()
+
+
 if "achados" not in st.session_state:
     st.session_state.achados = pd.DataFrame(columns=COLUNAS_ACHADO)
 if "article_id" not in st.session_state:
@@ -34,7 +55,7 @@ if "article_id" not in st.session_state:
 if "sugestoes" not in st.session_state:
     st.session_state.sugestoes = []
 
-casos_teste = casos_de_teste()
+casos_teste = _casos_de_teste_cacheados() if motor_disponivel() else []
 if st.button(
     "Carregar caso de exemplo", key="botao_exemplo",
     disabled=not (casos_teste and motor_disponivel()),
@@ -52,7 +73,7 @@ if st.button(
 texto_livre = st.text_area("Sintomas e achados (um por linha)", key="texto_livre")
 if st.button("Adicionar linhas à lista", key="botao_adicionar") and texto_livre.strip():
     novas = pd.DataFrame(
-        [{"type": "Symptom", "label": linha.strip(), "polarity": "present"}
+        [{"type": "Symptom", "label": linha.strip(), "mesh": "", "polarity": "present"}
          for linha in texto_livre.splitlines() if linha.strip()],
         columns=COLUNAS_ACHADO,
     )
@@ -62,6 +83,7 @@ st.session_state.achados = st.data_editor(
     st.session_state.achados,
     column_config={
         "type": st.column_config.SelectboxColumn(options=["Symptom", "Finding", "ExamResult"]),
+        "mesh": None,
         "polarity": st.column_config.SelectboxColumn(options=["present", "absent"]),
     },
     num_rows="dynamic",
@@ -70,8 +92,12 @@ st.session_state.achados = st.data_editor(
 
 if st.button("Sugerir diagnósticos", key="botao_sugerir", type="primary"):
     consulta = st.session_state.achados.to_dict("records")
-    excluir = {st.session_state.article_id} if st.session_state.article_id else None
-    st.session_state.sugestoes = sugerir_seguro(consulta, k=5, sistema="rag_grafo", excluir_artigos=excluir)
+    if not consulta:
+        st.info("Adicione ao menos um achado antes de pedir sugestões.")
+    else:
+        excluir = {st.session_state.article_id} if st.session_state.article_id else None
+        st.session_state.sugestoes = sugerir_seguro(consulta, k=5, sistema="rag_grafo", excluir_artigos=excluir)
+        _avisar_se_o_motor_falhou()
 
 for sugestao in st.session_state.sugestoes:
     with st.expander(f"{sugestao['rotulo']} (score {sugestao['score']:.2f})"):
@@ -96,8 +122,12 @@ for sugestao in st.session_state.sugestoes:
 
 if st.checkbox("Comparar outros sistemas", key="checkbox_comparar"):
     consulta = st.session_state.achados.to_dict("records")
-    excluir = {st.session_state.article_id} if st.session_state.article_id else None
-    for sistema in SISTEMAS_EXTRA:
-        st.subheader(sistema)
-        for sugestao in sugerir_seguro(consulta, k=5, sistema=sistema, excluir_artigos=excluir):
-            st.write(f"{sugestao['rotulo']} — score {sugestao['score']:.2f}")
+    if not consulta:
+        st.info("Adicione ao menos um achado antes de pedir sugestões.")
+    else:
+        excluir = {st.session_state.article_id} if st.session_state.article_id else None
+        for sistema in SISTEMAS_EXTRA:
+            st.subheader(sistema)
+            for sugestao in sugerir_seguro(consulta, k=5, sistema=sistema, excluir_artigos=excluir):
+                st.write(f"{sugestao['rotulo']} — score {sugestao['score']:.2f}")
+        _avisar_se_o_motor_falhou()
