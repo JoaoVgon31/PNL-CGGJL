@@ -55,7 +55,7 @@ class SugerirSeguroTests(unittest.TestCase):
 
         self.assertEqual(len(resultado), 1)
         self.assertEqual(resultado[0]["casos_fonte"], ())
-        self.assertIn("Frente D", resultado[0]["rotulo"])
+        self.assertIn("sistema de busca", resultado[0]["rotulo"])
 
     def test_funcao_injetada_tem_prioridade_sobre_o_import_real(self):
         def sugerir_falso(consulta, k, sistema, excluir_artigos):
@@ -98,7 +98,7 @@ class FalhaDoMotorRealTests(unittest.TestCase):
         resultado = sugerir_seguro([{"type": "Symptom", "label": "febre"}], sugerir=sugerir_falso)
 
         self.assertEqual(len(resultado), 1)
-        self.assertIn("Frente D", resultado[0]["rotulo"])
+        self.assertIn("sistema de busca", resultado[0]["rotulo"])
         self.assertEqual(ultimo_erro(), "P3_LLM_API_KEY ausente")
 
     def test_sugerir_bem_sucedido_limpa_o_ultimo_erro(self):

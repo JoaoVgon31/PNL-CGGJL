@@ -16,7 +16,7 @@ from functools import lru_cache
 from typing import Callable
 
 SUGESTAO_EXEMPLO: dict = {
-    "rotulo": "Exemplo (motor de diagnóstico ainda não disponível — Frente D)",
+    "rotulo": "Exemplo — sistema de busca ainda não configurado neste ambiente",
     "mesh": "", "score": 1.0, "casos_fonte": (),
 }
 

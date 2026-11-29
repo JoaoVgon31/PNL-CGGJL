@@ -30,6 +30,12 @@ def _limpar_cache_sem_log() -> None:
         logger.setLevel(nivel)
 
 
+def _nenhum_texto_contem(at: AppTest, trecho: str) -> bool:
+    """Varre os tipos de elemento de texto mais comuns à procura de `trecho`."""
+    fontes = list(at.warning) + list(at.error) + list(at.info) + list(at.markdown) + list(at.caption)
+    return not any(trecho in getattr(elemento, "value", "") for elemento in fontes)
+
+
 @dataclass(frozen=True)
 class _SugestaoFalsa:
     """Mesma forma do Sugestao da Frente D (ver project3/docs/tarefas.md)."""
@@ -81,7 +87,8 @@ class AppSmokeTests(unittest.TestCase):
             at.run(timeout=15)
 
         self.assertEqual(len(at.exception), 0)
-        self.assertTrue(any("Frente D" in w.value for w in at.warning))
+        self.assertTrue(any("sistema de busca" in w.value for w in at.warning))
+        self.assertTrue(_nenhum_texto_contem(at, "Frente D"))
 
     def test_botao_sugerir_mostra_sugestao_de_exemplo_quando_motor_indisponivel(self):
         at = AppTest.from_file(str(CAMINHO_APP))
@@ -92,7 +99,8 @@ class AppSmokeTests(unittest.TestCase):
             at.button(key="botao_sugerir").click().run(timeout=15)
 
         self.assertEqual(len(at.exception), 0)
-        self.assertTrue(any("Frente D" in e.label for e in at.expander))
+        self.assertTrue(any("sistema de busca" in e.label for e in at.expander))
+        self.assertTrue(_nenhum_texto_contem(at, "Frente D"))
 
 
 class AppComFrenteDPresenteTests(unittest.TestCase):
@@ -149,28 +157,41 @@ class AppComFrenteDPresenteTests(unittest.TestCase):
                 at = AppTest.from_file(str(CAMINHO_APP))
                 at.run(timeout=15)
                 self.assertEqual(len(at.exception), 0, at.exception)
-                self.assertFalse(any("Frente D" in aviso.value for aviso in at.warning))
+                self.assertTrue(_nenhum_texto_contem(at, "Frente D"))
                 self.assertFalse(at.button(key="botao_exemplo").proto.disabled)
 
                 at.button(key="botao_exemplo").click().run(timeout=15)
                 self.assertEqual(len(at.exception), 0, at.exception)
                 self.assertEqual(len(at.error), 0, at.error)
 
+                # (d) a tabela exibida mostra os valores traduzidos para português.
+                tabela = at.session_state["achados"]
+                self.assertIn("Sintoma", list(tabela["type"]))
+                self.assertIn("Presente", list(tabela["polarity"]))
+                self.assertIn("Achado clínico", list(tabela["type"]))
+                self.assertIn("Ausente", list(tabela["polarity"]))
+
                 at.button(key="botao_sugerir").click().run(timeout=15)
                 self.assertEqual(len(at.exception), 0, at.exception)
 
-        # (b) a consulta chegou ao sugerir() real com o campo mesh preenchido (regressão da Fix 4).
+        # (b) a consulta chegou ao sugerir() real com o campo mesh preenchido (regressão da Fix 4)
+        # e com type/polarity de volta em inglês (regressão desta mudança).
         self.assertTrue(consultas_recebidas, "sugerir() nunca foi chamado")
         consulta = consultas_recebidas[-1]
         self.assertTrue(any(item.get("mesh") for item in consulta), consulta)
         self.assertIn("febre", [item["label"] for item in consulta])
+        self.assertIn("Symptom", [item["type"] for item in consulta], consulta)
+        self.assertIn("present", [item["polarity"] for item in consulta], consulta)
 
-        # (c) a sugestão falsa foi renderizada, junto do grafo/evidência/texto do caso de origem.
+        # (c) a sugestão falsa foi renderizada, junto da evidência legível e do grafo técnico opcional.
         self.assertTrue(any("Gripe falsa" in e.label for e in at.expander), [e.label for e in at.expander])
         self.assertTrue(any("Texto completo do caso" in e.label for e in at.expander))
+        self.assertTrue(any("Ver estrutura técnica" in e.label for e in at.expander))
+        self.assertTrue(any("Sintoma relatado" in m.value for m in at.markdown), [m.value for m in at.markdown])
+        self.assertTrue(any("paciente com febre alta" in c.value for c in at.caption), [c.value for c in at.caption])
         self.assertFalse(any("motor de diagnóstico falhou" in aviso.value for aviso in at.warning))
-        self.assertTrue(any("paciente com febre alta" in m.value for m in at.markdown))
         self.assertEqual(len(at.get("graphviz_chart")), 1)
+        self.assertTrue(_nenhum_texto_contem(at, "Frente D"))
 
 
 class AppMotorQueFalhaTests(unittest.TestCase):
@@ -204,7 +225,8 @@ class AppMotorQueFalhaTests(unittest.TestCase):
             any("P3_LLM_API_KEY ausente" in aviso.value for aviso in at.warning),
             [aviso.value for aviso in at.warning],
         )
-        self.assertTrue(any("Frente D" in e.label for e in at.expander))
+        self.assertTrue(any("sistema de busca" in e.label for e in at.expander))
+        self.assertTrue(_nenhum_texto_contem(at, "Frente D"))
 
 
 class AppSemMotorNaoLeDivisoesTests(unittest.TestCase):
