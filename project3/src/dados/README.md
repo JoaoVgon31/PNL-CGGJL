@@ -8,11 +8,9 @@ Prepara os dois corpora do Projeto 3 (MultiCaRe completo e MACCROBAT convertido 
 python -m project2.src.comum.coletar --registro 20416562
 python -m project3.src.dados.maccrobat tudo
 python -m project3.src.dados.divisoes gerar
-python -m project3.src.dados.grafo_corpus gerar --mencoes project2/data/mencoes_tipadas.csv --corpus project2/data/corpus/csv/full/cases.csv --saida project3/data/processed/grafo/p2_amostra --tamanho-lote 20
-python -m unittest discover -s project3/tests -v
+python -m project3.src.dados.grafo_corpus gerar --relacoes-saida project3/data/interim/aluno/relacoes.csv
+python -m unittest project3.tests.test_dados project3.tests.test_grafo_corpus project3.tests.test_avaliacao -v
 ```
-
-*(Quando a Frente B gerar `project3/data/interim/aluno/mencoes_tipadas.csv`, rode `python -m project3.src.dados.grafo_corpus gerar` com os caminhos padrão.)*
 
 ## Entradas e saídas
 
@@ -41,4 +39,4 @@ python -m unittest discover -s project3/tests -v
 
 - MACCROBAT não separa `Finding` de `Sign_symptom` (`Finding` tem 0 ocorrências no MACCROBAT); negações (`POLARITY NEG`/`MAYBE_NEG` via `A` → `E` → `T`) são mapeadas para `absent` e as demais para `present`.
 - `35` menções descontínuas (`;` nos offsets brat) são descartadas para manter `texto == case_text[start:end]`.
-- Os grafos finais de `aluno/` dependem de `project3/data/interim/aluno/mencoes_tipadas.csv` (Frente B).
+- Os grafos de `aluno/` hoje cobrem os 17 casos MultiCaRe presentes em `data/interim/aluno/mencoes_tipadas.csv` (e escalam para o corpus inteiro assim que o modelo da release `p3-aluno-bert-v1` prever os demais casos).
