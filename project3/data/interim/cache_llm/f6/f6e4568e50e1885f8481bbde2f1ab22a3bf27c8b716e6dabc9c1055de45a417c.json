@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": []}", "tokens_entrada": 1612, "tokens_saida": 11, "segundos": 1.9051801249734126, "custo_usd": 0.0025331}

@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": [{\"texto\": \"not pregnant\", \"tipo\": \"Outcome\", \"polaridade\": \"present\"}, {\"texto\": \"recurrence\", \"tipo\": \"Diagnosis\", \"polaridade\": \"absent\"}]}", "tokens_entrada": 1632, "tokens_saida": 81, "segundos": 2.4132674590218812, "custo_usd": 0.0033092}

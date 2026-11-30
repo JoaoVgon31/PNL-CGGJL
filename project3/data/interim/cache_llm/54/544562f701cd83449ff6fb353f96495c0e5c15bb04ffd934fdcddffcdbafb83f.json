@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": [{\"texto\": \"examination of the peripheral smear\", \"tipo\": \"Exam\", \"polaridade\": \"present\"}]}", "tokens_entrada": 6029, "tokens_saida": 49, "segundos": 2.098596749943681, "custo_usd": 0.0034289}

@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": [{\"texto\": \"congenital adrenal hyperplasia\", \"tipo\": \"Diagnosis\", \"polaridade\": \"present\"}, {\"texto\": \"gene capture strategy\", \"tipo\": \"Exam\", \"polaridade\": \"present\"}]}", "tokens_entrada": 6456, "tokens_saida": 383, "segundos": 4.928486208023969, "custo_usd": 0.0084769}
