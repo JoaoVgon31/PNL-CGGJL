@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": [{\"texto\": \"blood tests\", \"tipo\": \"Exam\", \"polaridade\": \"present\"}]}", "tokens_entrada": 1765, "tokens_saida": 273, "segundos": 4.049540792009793, "custo_usd": 0.0064476}

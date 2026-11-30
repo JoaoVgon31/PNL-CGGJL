@@ -1,0 +1,1 @@
+{"provedor": "claude_cli", "modelo": "claude-sonnet-5-5", "texto": "{\"mencoes\": [{\"texto\": \"CR\", \"tipo\": \"Outcome\", \"polaridade\": \"present\"}, {\"texto\": \"target lesions\", \"tipo\": \"Finding\", \"polaridade\": \"absent\"}]}", "tokens_entrada": 6089, "tokens_saida": 246, "segundos": 3.759243000065908, "custo_usd": 0.0056389000000000005}

@@ -42,8 +42,10 @@ Todas as pastas acima ficam em `project3/`.
    notebook ou commit.
 7. **O que vai para o git.** Código, testes, README e entradas feitas à mão (`divisoes.csv`,
    prompts, mapeamentos). **Não** vão: cache de LLM, modelos treinados, corpus, CSVs gerados. Eles
-   entram no `.gitignore` e o README do módulo diz como gerá-los. Exceção: `data/resultados/` e um
-   grafo de exemplo, que o README final cita por link.
+   entram no `.gitignore` e o README do módulo diz como gerá-los. Exceções: `data/resultados/` e um
+   grafo de exemplo, que o README final cita por link, e as saídas da Frente B que as outras frentes
+   usam (`data/interim/cache_llm/`, `data/interim/professor/{mencoes_tipadas,alucinacoes,execucao}.csv`,
+   `data/interim/aluno/`), porque refazê-las custa uma rodada de LLM.
 8. **Forma de cada módulo** (igual ao P2): pasta com `__init__.py`, `README.md` no modelo da seção
    [Documentação de cada módulo](#documentação-de-cada-módulo), `requirements.txt` se tiver
    dependência nova, testes `unittest` em `tests/`.
@@ -64,7 +66,7 @@ project3/
 ├── docs/                     <- estes documentos
 ├── data/
 │   ├── external/             <- MACCROBAT original (não versionado)
-│   ├── interim/              <- cache de LLM, menções intermediárias (não versionado)
+│   ├── interim/              <- cache de LLM, menções intermediárias (versionados só os da Frente B)
 │   ├── processed/            <- grafos, índices de busca (não versionado)
 │   ├── divisoes.csv          <- partições treino/validação/teste (versionado)
 │   └── resultados/           <- tabelas de métricas (versionado)
@@ -404,7 +406,11 @@ substitutos da última coluna.
 Quem tomar a decisão atualiza esta seção.
 
 - **Modelo do LLM** (professor e RAG): API ou local. O cliente comum permite trocar; o ideal é
-  rodar os dois e reportar ambos.
-- **N de casos do professor:** definido pela frente B após medir o custo.
-- **Arquitetura do aluno:** CRF retreinado, e BERT pequeno se houver tempo.
+  rodar os dois e reportar ambos. O professor usa `claude-sonnet-5-5` pelo provedor `claude_cli`
+  (login do Claude Code, sem chave de API).
+- **N de casos do professor:** na amostra, todos os 38 de `treino` (US$ 0,048 e 22,6 s por caso,
+  [`custo_professor.csv`](../data/resultados/custo_professor.csv)). No corpus completo, o limite é
+  tempo e cota (~6 h por 1000 casos): decidir quando a frente A informar o tamanho.
+- **Arquitetura do aluno:** BioBERT (`dmis-lab/biobert-base-cased-v1.2`), melhor que o CRF retreinado
+  em todas as medidas da [curva](../data/resultados/curva_aluno.csv); o CRF fica como alternativa sem torch.
 - **Hospedagem da aplicação:** definida pela frente E.
