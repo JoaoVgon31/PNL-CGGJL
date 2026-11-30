@@ -413,4 +413,5 @@ Quem tomar a decisão atualiza esta seção.
   tempo e cota (~6 h por 1000 casos): decidir quando a frente A informar o tamanho.
 - **Arquitetura do aluno:** BioBERT (`dmis-lab/biobert-base-cased-v1.2`), melhor que o CRF retreinado
   em todas as medidas da [curva](../data/resultados/curva_aluno.csv); o CRF fica como alternativa sem torch.
-- **Hospedagem da aplicação:** definida pela frente E.
+- **Hospedagem da aplicação:** só execução local por enquanto (ver `src/app/README.md`); sem
+  publicação externa (Hugging Face Spaces etc.).
